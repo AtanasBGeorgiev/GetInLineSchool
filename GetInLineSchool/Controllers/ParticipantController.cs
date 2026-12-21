@@ -1,0 +1,46 @@
+﻿using GetInLineSchool.DTOs.Request;
+using GetInLineSchool.Models;
+using GetInLineSchool.Services;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace GetInLineSchool.Controllers
+{
+    [ApiController]
+    [Route("api/participant")]
+    [Authorize(Policy = "Student")]
+    public class ParticipantController : BaseController
+    {
+        private readonly ParticipantService _service = new ParticipantService();
+
+        [HttpPost]
+        public async Task<IActionResult> CreateParticipant([FromBody] CreateParticipantRequest request)
+        {
+            int idStudent = int.Parse(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.CreateParticipantAsync(request, idStudent);
+
+            return await ReturnStatusCode(result.Code, result.Message, result.Response);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult>GetQueueParticipants([FromBody] PassQueueRequest request)
+        {
+            int idStudent = int.Parse(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.GetQueueParticipantsAsync(idStudent, request.IDQueue);
+
+            return await ReturnStatusCode(result.Code, result.Message, result.Response);
+        }
+
+        [HttpPut("pass-queue")]
+        public async Task<IActionResult> PassQueue([FromBody] PassQueueRequest request)
+        {
+            int idStudent = int.Parse(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.PassQueueAsync(idStudent, request.IDQueue);
+
+            return await ReturnStatusCode<Participant>(result.Code, result.Message, null);
+        }
+    }
+}
