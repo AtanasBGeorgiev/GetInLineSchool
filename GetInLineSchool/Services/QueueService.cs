@@ -3,8 +3,6 @@ using GetInLineSchool.DTOs.Response;
 using GetInLineSchool.Models;
 using GetInLineSchool.Repositories;
 using Microsoft.Data.SqlClient;
-using Org.BouncyCastle.Asn1.Cms.Ecc;
-using System.Security.Cryptography;
 
 namespace GetInLineSchool.Services
 {
@@ -53,7 +51,7 @@ namespace GetInLineSchool.Services
                 else
                     return (StatusCodes.Forbidden, "You have not permission to create queues.", null);
 
-                queue.Code = await GenerateCode();
+                queue.Code = await GenerateCode(queue.IDSchool);
 
                 var createResult = await _repository.CreateQueueAsync(queue);
 
@@ -70,14 +68,14 @@ namespace GetInLineSchool.Services
             }
         }
 
-        private async Task<string> GenerateCode()
+        private async Task<string> GenerateCode(short idSchool)
         {
             string code = "";
 
             while(true)
             {
                 code = HelperService.GenerateSignUpCodes();
-                if (!await _repository.IsActiveCodeAsync(code))
+                if (!await _repository.IsActiveCodeAsync(code, idSchool))
                     break;
             }
 
