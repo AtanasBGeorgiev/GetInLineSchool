@@ -57,7 +57,7 @@ namespace GetInLineSchool.Repositories
 
             return await connection.QueryFirstOrDefaultAsync<short>(sql, new { IDTeacher = idTeacher});
         }
-        public async Task<bool> IsActiveCodeAsync(string code)
+        public async Task<bool> IsActiveCodeAsync(string code, short idSchool)
         {
             using var connection = dbConnection;
 
@@ -67,6 +67,7 @@ namespace GetInLineSchool.Repositories
                                     SELECT 1
                                     FROM Queues
                                     WHERE Code = @Code
+                                      AND IDSchool = @IDSchool
                                       AND DATEADD(SECOND, Duration * 60,
                                           DATEADD(SECOND, Date, CAST('2025-01-01' AS DATETIME2))) > GETDATE()
                                 )
@@ -74,7 +75,7 @@ namespace GetInLineSchool.Repositories
                                 ELSE 0
                             END";
 
-            return await connection.QuerySingleAsync<bool>(sql, new { Code = code });
+            return await connection.QuerySingleAsync<bool>(sql, new { Code = code, IDSchool = idSchool });
         }
     }
 }
