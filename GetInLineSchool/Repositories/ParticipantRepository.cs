@@ -18,7 +18,7 @@
                             WHILE EXISTS
                             (
                                 SELECT 1
-                                FROM Participants
+                                FROM Participants WITH(UPDLOCK,HOLDLOCK)
                                 WHERE IDQueue = @IDQueue AND Place = @Place
                             )
                                 SET @Place=@Place+1;
