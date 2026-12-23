@@ -1,5 +1,7 @@
 ﻿using Dapper;
 using GetInLineSchool.DTOs.Request;
+using GetInLineSchool.DTOs.Response;
+using GetInLineSchool.Models;
 
 namespace GetInLineSchool.Repositories
 {
@@ -31,6 +33,14 @@ namespace GetInLineSchool.Repositories
 
             return await connection.ExecuteScalarAsync<int>(sql, new { IDSchool = teacher.IDSchool });
         }
-        
+
+        public async Task<GetUsertDataResponse> GetSchoolStaffDataAsync(int IDTeacher)
+        {
+            using var connection = dbConnection;
+
+            string sql = @"SELECT Username, Email FROM Teachers WHERE IDTeacher = @IDTeacher";
+
+            return await connection.QueryFirstOrDefaultAsync<GetUsertDataResponse>(sql, new { IDTeacher = IDTeacher });
+        }
     }
 }

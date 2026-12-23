@@ -44,5 +44,16 @@ namespace GetInLineSchool.Controllers
 
             return await ReturnStatusCode<CreateStudentResponse>(result.Code, result.Message, null);
         }
+
+        [HttpGet]
+        [Authorize(Policy="Student")]
+        public async Task<IActionResult> GetStudentData()
+        {
+            int idStudent = Convert.ToInt32(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.GetStudentDataAsync(idStudent);
+
+            return await ReturnStatusCode(result.Code, result.Message, result.Response);
+        }
     }
 }

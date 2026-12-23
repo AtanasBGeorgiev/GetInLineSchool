@@ -1,4 +1,5 @@
 ﻿using GetInLineSchool.DTOs.Request;
+using GetInLineSchool.DTOs.Response;
 using GetInLineSchool.Models;
 using GetInLineSchool.Repositories;
 using Microsoft.Data.SqlClient;
@@ -49,13 +50,28 @@ namespace GetInLineSchool.Services
 
                 var rows = await _repository.CreateTeacherAsync(teacher);
 
-                return rows > 0 ? (StatusCodes.Created,null) : (StatusCodes.ServerError, "Failed to create teacher.");
+                return rows > 0 ? (StatusCodes.Created, null) : (StatusCodes.ServerError, "Failed to create teacher.");
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 return (StatusCodes.ServerError, "SQL error occurred.");
             }
+        }
 
+        public async Task<(StatusCodes Code, string? Message, GetUsertDataResponse? Response)> GetStudentDataAsync(int idTeacher)
+        {
+            try
+            {
+                var response = await _repository.GetSchoolStaffDataAsync(idTeacher);
+
+                return response == null ?
+                    (StatusCodes.NotFound, "School servant not found.", null)
+                    : (StatusCodes.Success, null, response);
+            }
+            catch (Exception ex)
+            {
+                return (StatusCodes.ServerError, "SQL error occured.", null);
+            }
         }
     }
 }

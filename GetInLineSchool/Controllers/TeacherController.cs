@@ -2,6 +2,7 @@
 using GetInLineSchool.DTOs.Response;
 using GetInLineSchool.Models;
 using GetInLineSchool.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
 
@@ -23,7 +24,7 @@ namespace GetInLineSchool.Controllers
 
             if (teacher.Role == 2 && role != "1")
                 return Unauthorized(ServiceResult<Teacher>.Failure(null, new List<Error>() { new Error { Key = "Authorization", Message = "You have not permission to create a director." } }));
-           
+
             var result = (teacher.Role == 2 && role == "1") ?
                 await _service.CreateTeacherAsync(teacher, true) :
                 await _service.CreateTeacherAsync(teacher);
@@ -45,10 +46,21 @@ namespace GetInLineSchool.Controllers
                 if (emailResult.Code == Services.StatusCodes.Success)
                     return StatusCode(201, ServiceResult<Teacher>.Success(null));
 
-                return StatusCode(500, ServiceResult<Teacher>.Failure(null, new List<Error>() { new Error { Key = "Global", Message = "User is created successfully but " + emailResult.Message } }));     
+                return StatusCode(500, ServiceResult<Teacher>.Failure(null, new List<Error>() { new Error { Key = "Global", Message = "User is created successfully but " + emailResult.Message } }));
             }
 
             return await ReturnStatusCode<Teacher>(result.Code, result.Message, null);
+        }
+
+        [HttpGet]
+        [Authorize(Policy = "SchoolStaff")]
+        public async Task<IActionResult> GetStudentData()
+        {
+            int idTeacher = Convert.ToInt32(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.GetStudentDataAsync(idTeacher);
+
+            return await ReturnStatusCode(result.Code, result.Message, result.Response);
         }
     }
 }
