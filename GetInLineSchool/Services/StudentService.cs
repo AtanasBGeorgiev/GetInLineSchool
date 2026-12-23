@@ -1,4 +1,5 @@
 ﻿using GetInLineSchool.DTOs.Request;
+using GetInLineSchool.DTOs.Response;
 using GetInLineSchool.Models;
 using GetInLineSchool.Repositories;
 using Microsoft.Data.SqlClient;
@@ -29,11 +30,6 @@ namespace GetInLineSchool.Services
                 if (classResult == null)
                     return (StatusCodes.NotFound, "School not found.");
 
-                SchoolRepository schoolRepository = new SchoolRepository();
-                var schoolCode = await schoolRepository.GetCodeBySchoolAsync(classResult.IDSchool);
-                if (schoolCode == null)
-                    return (StatusCodes.NotFound, "School code not found.");
-
                 var countStudents = await _repository.GetCountStudentsInClass(request.IDClass);
                 List<Student> parameters = new List<Student>();
                 int number = countStudents + 1;
@@ -42,7 +38,7 @@ namespace GetInLineSchool.Services
                 {
                     parameters.Add(new Student
                     {
-                        Username = new StringBuilder().Append('s').Append(schoolCode).Append(classResult.ClassCode)
+                        Username = new StringBuilder().Append('s').Append(classResult.ClassCode)
                         .Append(request.Names[i]).Append(number).ToString(),
                         IDClass = request.IDClass
                     });
@@ -94,7 +90,22 @@ namespace GetInLineSchool.Services
             {
                 return (StatusCodes.ServerError, "SQL error occured.");
             }
+        }
 
+        public async Task<(StatusCodes Code, string? Message, GetUsertDataResponse? Response)> GetStudentDataAsync(int idStudent)
+        {
+            try
+            {
+                var response = await _repository.GetStudentDataAsync(idStudent);
+
+                return response == null ?
+                    (StatusCodes.NotFound, "Student not found.", null)
+                    : (StatusCodes.Success, null, response);
+            }
+            catch (Exception ex)
+            {
+                return (StatusCodes.ServerError, "SQL error occured.", null);
+            }
         }
     }
 }
