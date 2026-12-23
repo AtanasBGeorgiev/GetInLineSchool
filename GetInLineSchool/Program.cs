@@ -66,10 +66,11 @@ builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("Admin", p => p.RequireClaim(ClaimTypes.Role, "1"));  
     options.AddPolicy("Director", p => p.RequireClaim(ClaimTypes.Role, "2"));
-    options.AddPolicy("Accounter", p => p.RequireClaim(ClaimTypes.Role, "3"));
-    options.AddPolicy("Teacher", p => p.RequireClaim(ClaimTypes.Role, "4"));
+    options.AddPolicy("Teacher", p => p.RequireClaim(ClaimTypes.Role, "3"));
+    options.AddPolicy("Accounter", p => p.RequireClaim(ClaimTypes.Role, "4"));
     options.AddPolicy("Student", p => p.RequireClaim(ClaimTypes.Role, "5"));
     options.AddPolicy("TeacherOrDirector", p => p.RequireClaim(ClaimTypes.Role, "2", "3"));
+    options.AddPolicy("SchoolStaff", p => p.RequireClaim(ClaimTypes.Role, "2", "3", "4"));
     options.AddPolicy("Queue", p => p.RequireClaim(ClaimTypes.Role, "2", "3", "5"));
 });
 
