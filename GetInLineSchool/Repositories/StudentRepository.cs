@@ -1,7 +1,7 @@
 ﻿using Dapper;
 using GetInLineSchool.DTOs.Request;
 using GetInLineSchool.Models;
-using Org.BouncyCastle.Crypto.Digests;
+using GetInLineSchool.DTOs.Response;
 
 namespace GetInLineSchool.Repositories
 {
@@ -87,6 +87,15 @@ namespace GetInLineSchool.Repositories
             string sql = @"UPDATE Students SET Password=@Password,Email=@Email WHERE IDStudent=@IDStudent";
 
             return await connection.ExecuteAsync(sql, new { Password = password, Email = email, IDStudent = idStudent });
+        }
+
+        public async Task<GetUsertDataResponse> GetStudentDataAsync(int idStudent)
+        {
+            using var connection = dbConnection;
+
+            string sql = @"SELECT Username, Email FROM Students WHERE IDStudent = @IDStudent";
+
+            return await connection.QueryFirstOrDefaultAsync<GetUsertDataResponse>(sql, new { IDStudent = idStudent });
         }
     }
 }
