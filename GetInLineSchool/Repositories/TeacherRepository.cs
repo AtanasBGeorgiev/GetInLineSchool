@@ -7,11 +7,11 @@ namespace GetInLineSchool.Repositories
 {
     public class TeacherRepository : BaseRepository
     {
-        public async Task<int>CreateTeacherAsync(CreateTeacherRequest teacher)
+        public async Task<int> CreateTeacherAsync(CreateTeacherRequest teacher)
         {
             using var connection = dbConnection;
 
-            string sql= @"INSERT INTO Teachers (Username, Password, Email, IDSchool, Role)
+            string sql = @"INSERT INTO Teachers (Username, Password, Email, IDSchool, Role)
                         VALUES (@Username, @Password, @Email, @IDSchool, @Role)";
 
             return await connection.ExecuteAsync(sql, teacher);
@@ -41,6 +41,24 @@ namespace GetInLineSchool.Repositories
             string sql = @"SELECT Username, Email FROM Teachers WHERE IDTeacher = @IDTeacher";
 
             return await connection.QueryFirstOrDefaultAsync<GetUsertDataResponse>(sql, new { IDTeacher = IDTeacher });
+        }
+
+        public async Task<int> UpdatePasswordAsync(string password, int idTeacher)
+        {
+            using var connection = dbConnection;
+
+            string sql = @"UPDATE Teachers SET Password=@Password WHERE IDTeacher=@IDTeacher";
+
+            return await connection.ExecuteAsync(sql, new { Password = password, IDTeacher = idTeacher });
+        }
+
+        public async Task<int> UpdateEmailAsync(string email, int idTeacher)
+        {
+            using var connection = dbConnection;
+
+            string sql = @"UPDATE Teachers SET Email=@Email, IsActive = 0 WHERE IDTeacher=@IDTeacher";
+
+            return await connection.ExecuteAsync(sql, new { Email = email, IDTeacher = idTeacher });
         }
     }
 }
