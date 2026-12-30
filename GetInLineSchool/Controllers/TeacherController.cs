@@ -62,5 +62,27 @@ namespace GetInLineSchool.Controllers
 
             return await ReturnStatusCode(result.Code, result.Message, result.Response);
         }
+
+        [HttpPut("update-password")]
+        [Authorize(Policy = "SchoolStaff")]
+        public async Task<IActionResult> UpdatePassword([FromBody] UpdatePasswordRequest request)
+        {
+            int idTeacher = Convert.ToInt32(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.UpdatePasswordAsync(request, idTeacher);
+
+            return await ReturnStatusCode<Teacher>(result.Code, result.Message, null);
+        }
+
+        [HttpPut("update-email")]
+        [Authorize(Policy = "SchoolStaff")]
+        public async Task<IActionResult> UpdateEmail([FromBody] UpdateEmailRequest request)
+        {
+            int idTeacher = Convert.ToInt32(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.UpdateEmailAsync(request, idTeacher);
+
+            return await ReturnStatusCode<Teacher>(result.Code, result.Message, null);
+        }
     }
 }

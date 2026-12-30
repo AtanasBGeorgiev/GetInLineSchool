@@ -7,11 +7,11 @@ namespace GetInLineSchool.Repositories
 {
     public class StudentRepository : BaseRepository
     {
-        public async Task<int>CreateStudentAsync(List<Student> parameters)
+        public async Task<int> CreateStudentAsync(List<Student> parameters)
         {
             using var connection = dbConnection;
 
-            string sql = @"INSERT INTO Students (Username, IDClass)"+
+            string sql = @"INSERT INTO Students (Username, IDClass)" +
                 "VALUES" +
                 "(@Username, @IDClass)";
 
@@ -64,7 +64,7 @@ namespace GetInLineSchool.Repositories
 
             return await connection.QueryFirstOrDefaultAsync<Student>(sql, new { Username = username });
         }
-        public async Task<int>CheckSignUpCode(string code,int idClass)
+        public async Task<int> CheckSignUpCode(string code, int idClass)
         {
             using var connection = dbConnection;
 
@@ -97,5 +97,24 @@ namespace GetInLineSchool.Repositories
 
             return await connection.QueryFirstOrDefaultAsync<GetUsertDataResponse>(sql, new { IDStudent = idStudent });
         }
+
+        public async Task<int> UpdatePasswordAsync(string password, int idStudent)
+        {
+            using var connection = dbConnection;
+
+            string sql = @"UPDATE Students SET Password=@Password WHERE IDStudent=@IDStudent";
+
+            return await connection.ExecuteAsync(sql, new { Password = password, IDStudent = idStudent });
+        }
+
+        public async Task<int> UpdateEmailAsync(string email, int idStudent)
+        {
+            using var connection = dbConnection;
+
+            string sql = @"UPDATE Students SET Email=@Email, IsActive = 0 WHERE IDStudent=@IDStudent";
+
+            return await connection.ExecuteAsync(sql, new { Email = email, IDStudent = idStudent });
+        }
+
     }
 }
