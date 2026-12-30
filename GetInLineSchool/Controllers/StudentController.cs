@@ -37,16 +37,16 @@ namespace GetInLineSchool.Controllers
 
                 if (loginResult.Code == Services.StatusCodes.Success)
                     return Ok(ServiceResult<LoginResponse>.Success(new LoginResponse { Token = loginResult.Token },
-                        new List<Error>() {result.Message != null ? new Error { Key = "Email", Message = result.Message } : null }));
+                        new List<Error>() { result.Message != null ? new Error { Key = "Email", Message = result.Message } : null }));
 
-                return StatusCode(500, ServiceResult<LoginResponse>.Failure(null, new List<Error>() { new Error { Key = "Login", Message = "Updated successfully but login failed." } })); 
+                return StatusCode(500, ServiceResult<LoginResponse>.Failure(null, new List<Error>() { new Error { Key = "Login", Message = "Updated successfully but login failed." } }));
             }
 
             return await ReturnStatusCode<CreateStudentResponse>(result.Code, result.Message, null);
         }
 
         [HttpGet]
-        [Authorize(Policy="Student")]
+        [Authorize(Policy = "Student")]
         public async Task<IActionResult> GetStudentData()
         {
             int idStudent = Convert.ToInt32(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
@@ -54,6 +54,28 @@ namespace GetInLineSchool.Controllers
             var result = await _service.GetStudentDataAsync(idStudent);
 
             return await ReturnStatusCode(result.Code, result.Message, result.Response);
+        }
+
+        [HttpPut("update-password")]
+        [Authorize(Policy = "Student")]
+        public async Task<IActionResult> UpdatePassword([FromBody] UpdatePasswordRequest request)
+        {
+            int idStudent = Convert.ToInt32(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.UpdatePasswordAsync(request, idStudent);
+
+            return await ReturnStatusCode<Student>(result.Code, result.Message, null);
+        }
+
+        [HttpPut("update-email")]
+        [Authorize(Policy = "Student")]
+        public async Task<IActionResult> UpdateEmail([FromBody] UpdateEmailRequest request)
+        {
+            int idStudent = Convert.ToInt32(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            var result = await _service.UpdateEmailAsync(request, idStudent);
+
+            return await ReturnStatusCode<Student>(result.Code, result.Message, null);
         }
     }
 }
