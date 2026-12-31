@@ -21,6 +21,8 @@ namespace GetInLineSchool.Controllers
                 NotFound(ServiceResult<T>.Failure(default, new List<Error>() { new Error { Key = "Not found", Message = message } }))
                 : code == Services.StatusCodes.Conflict ?
                 Conflict(ServiceResult<T>.Failure(default, new List<Error>() { new Error { Key = "Conflict", Message = message } }))
+                 : code == Services.StatusCodes.RequestsLimit ?
+                StatusCode(429, ServiceResult<T>.Failure(default, new List<Error>() { new Error { Key = "Requests limit", Message = message } }))
                 : StatusCode(500, ServiceResult<T>.Failure(default, new List<Error>() { new Error { Key = "Server error", Message = message } }));
         }
     }
