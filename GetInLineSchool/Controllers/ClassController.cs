@@ -3,6 +3,7 @@ using GetInLineSchool.Models;
 using GetInLineSchool.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace GetInLineSchool.Controllers
@@ -15,6 +16,7 @@ namespace GetInLineSchool.Controllers
         private readonly ClassService _service = new ClassService();
 
         [HttpPost("multi-class")]
+        [EnableRateLimiting("limitIP")]
         public async Task<IActionResult> CreateMultipleClasses([FromBody] MultiClassRequest request)
         {
             string directorId = User.Claims.FirstOrDefault(c => c.Type == "id")?.Value;
@@ -26,6 +28,7 @@ namespace GetInLineSchool.Controllers
         }
 
         [HttpPost("single-class")]
+        [EnableRateLimiting("limitIP")]
         public async Task<IActionResult> CreateClass([FromBody] SingleClassRequest request)
         {
             string directorId = User.Claims.FirstOrDefault(c => c.Type == "id")?.Value;

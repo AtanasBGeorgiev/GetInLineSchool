@@ -12,7 +12,6 @@ namespace GetInLineSchool.Services
         {
             try
             {
-                //check if target email is the authenticated user's email
                 var email = await _repository.GetEmailAsync(id, role);
 
                 if (email == null)
@@ -22,12 +21,6 @@ namespace GetInLineSchool.Services
                 var result = await _repository.VerifyEmailAsync(email);
                 if (result == null)
                     return (StatusCodes.NotFound, "Code not found.");
-
-                /*if (result.ExpirationDate < HelperService.GetSecondsSinceEpoch())
-                {
-                    await _loginRepository.MarkCodeAsUsedAsync(result.IDCode);
-                    return (StatusCodes.BadRequest, "Code has expired.");
-                }*/
 
                 if (!HashingService.Verify(request.Code, result.Code))
                 {

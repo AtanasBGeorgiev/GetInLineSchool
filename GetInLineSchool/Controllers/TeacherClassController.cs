@@ -2,6 +2,7 @@
 using GetInLineSchool.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace GetInLineSchool.Controllers
 {
@@ -11,6 +12,7 @@ namespace GetInLineSchool.Controllers
     {
         private readonly TeacherClassService _service = new TeacherClassService();
         [HttpPost]
+        [EnableRateLimiting("limitIP")]
         [Authorize(Policy = "TeacherOrDirector")]
         public async Task<IActionResult> CreateTeacherClasses([FromBody] TeacherClassesRequest request)
         {

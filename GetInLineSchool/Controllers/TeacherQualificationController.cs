@@ -4,6 +4,7 @@ using GetInLineSchool.Models;
 using GetInLineSchool.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace GetInLineSchool.Controllers
@@ -15,6 +16,7 @@ namespace GetInLineSchool.Controllers
         QualificationService _service = new QualificationService();
 
         [HttpPost]
+        [EnableRateLimiting("limitIP")]
         [Authorize(Policy = "TeacherOrDirector")]
         public async Task<IActionResult> CreateQualifications([FromBody] TeacherQualificationsRequest request)
         {
