@@ -3,6 +3,7 @@ using GetInLineSchool.DTOs.Response;
 using GetInLineSchool.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace GetInLineSchool.Controllers
@@ -14,6 +15,7 @@ namespace GetInLineSchool.Controllers
         private readonly QueueService _service = new QueueService();
 
         [HttpPost]
+        [EnableRateLimiting("limitIP")]
         [Authorize(Policy = "Queue")]
         public async Task<IActionResult> CreateQueue([FromBody] CreateQueueRequest request)
         {

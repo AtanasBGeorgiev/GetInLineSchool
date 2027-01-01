@@ -3,6 +3,7 @@ using GetInLineSchool.DTOs.Response;
 using GetInLineSchool.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace GetInLineSchool.Controllers
 {
@@ -14,6 +15,7 @@ namespace GetInLineSchool.Controllers
         private readonly SchoolService _service = new SchoolService();
 
         [HttpPost]
+        [EnableRateLimiting("limitIP")]
         [Authorize(Policy = "Admin")]
         public async Task<IActionResult> Create([FromBody] CreateSchoolRequest school)
         {

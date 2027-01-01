@@ -4,6 +4,8 @@ using GetInLineSchool.Models;
 using GetInLineSchool.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Collections.Concurrent;
 using System.Security.Claims;
 
 namespace GetInLineSchool.Controllers
@@ -15,7 +17,10 @@ namespace GetInLineSchool.Controllers
         private readonly TeacherService _service = new TeacherService();
         private readonly LoginService _loginService = new LoginService();
 
+        private static readonly ConcurrentDictionary<string, ConcurrentQueue<DateTime>> _updEmailAttempts = new ConcurrentDictionary<string, ConcurrentQueue<DateTime>>();
+
         [HttpPost]
+        [EnableRateLimiting("limitIP")]
         public async Task<IActionResult> Create([FromBody] CreateTeacherRequest teacher)
         {
             string password = teacher.Password;
@@ -53,6 +58,7 @@ namespace GetInLineSchool.Controllers
         }
 
         [HttpGet]
+        [EnableRateLimiting("limitIP")]
         [Authorize(Policy = "SchoolStaff")]
         public async Task<IActionResult> GetStudentData()
         {
@@ -64,6 +70,7 @@ namespace GetInLineSchool.Controllers
         }
 
         [HttpPut("update-password")]
+        [EnableRateLimiting("limitIP")]
         [Authorize(Policy = "SchoolStaff")]
         public async Task<IActionResult> UpdatePassword([FromBody] UpdatePasswordRequest request)
         {
@@ -75,10 +82,16 @@ namespace GetInLineSchool.Controllers
         }
 
         [HttpPut("update-email")]
+        [EnableRateLimiting("limitIP")]
         [Authorize(Policy = "SchoolStaff")]
         public async Task<IActionResult> UpdateEmail([FromBody] UpdateEmailRequest request)
         {
             int idTeacher = Convert.ToInt32(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
+
+            LimiterService LimiterService = new LimiterService(_updEmailAttempts, 2);//2 attempts per minute
+
+            if (LimiterService.IsBlocked(idTeacher.ToString()))
+                return await ReturnStatusCode<LoginResponse>(Services.StatusCodes.RequestsLimit, "Too many attempts. Please try again later.", null);
 
             var result = await _service.UpdateEmailAsync(request, idTeacher);
 

@@ -3,17 +3,19 @@ using GetInLineSchool.Models;
 using GetInLineSchool.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace GetInLineSchool.Controllers
 {
     [ApiController]
     [Route("api/participant")]
-    [Authorize(Policy = "Student")]
     public class ParticipantController : BaseController
     {
         private readonly ParticipantService _service = new ParticipantService();
 
         [HttpPost]
+        [EnableRateLimiting("limitIP")]
+        [Authorize(Policy = "Student")]
         public async Task<IActionResult> CreateParticipant([FromBody] CreateParticipantRequest request)
         {
             int idStudent = int.Parse(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
@@ -24,6 +26,8 @@ namespace GetInLineSchool.Controllers
         }
 
         [HttpGet]
+        [EnableRateLimiting("limitIP")]
+        [Authorize(Policy = "StudentTeacher")]
         public async Task<IActionResult>GetQueueParticipants([FromBody] PassQueueRequest request)
         {
             int idStudent = int.Parse(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
@@ -34,6 +38,8 @@ namespace GetInLineSchool.Controllers
         }
 
         [HttpPut("pass-queue")]
+        [EnableRateLimiting("limitIP")]
+        [Authorize(Policy = "Student")]
         public async Task<IActionResult> PassQueue([FromBody] PassQueueRequest request)
         {
             int idStudent = int.Parse(User.Claims.FirstOrDefault(c => c.Type == "id")?.Value);
