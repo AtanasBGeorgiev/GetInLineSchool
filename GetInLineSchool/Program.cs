@@ -74,6 +74,7 @@ builder.Services.AddAuthorization(options =>
     options.AddPolicy("TeacherOrDirector", p => p.RequireClaim(ClaimTypes.Role, "2", "3"));
     options.AddPolicy("SchoolStaff", p => p.RequireClaim(ClaimTypes.Role, "2", "3", "4"));
     options.AddPolicy("Queue", p => p.RequireClaim(ClaimTypes.Role, "2", "3", "5"));
+    options.AddPolicy("StudentTeacher", p => p.RequireClaim(ClaimTypes.Role, "2", "3", "5"));
 });
 
 builder.Services.AddFluentValidationAutoValidation();
