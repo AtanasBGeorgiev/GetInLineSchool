@@ -10,7 +10,7 @@ namespace GetInLineSchool.Repositories
         {
             using var connection = dbConnection;
 
-            string sql="SELECT Username,Email,Phone FROM Admins WHERE ID = @AdminId";
+            string sql="SELECT Username,Email,Phone FROM Admins WHERE IDAdmin = @AdminId";
 
             return await connection.QueryFirstOrDefaultAsync<GetAdminDataResponse>(sql, new { AdminId = adminId });
         }
