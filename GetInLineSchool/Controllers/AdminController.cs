@@ -23,7 +23,7 @@ namespace GetInLineSchool.Controllers
             return await ReturnStatusCode(result.Code, result.Message, result.AdminData);
         }
 
-        [HttpPost("update-password")]
+        [HttpPut("update-password")]
         public async Task<IActionResult> UpdatePassword([FromBody] UpdatePasswordRequest request)
         {
             int adminId = int.Parse(User.Claims.FirstOrDefault(c => c.Type == "id").Value);
@@ -33,7 +33,7 @@ namespace GetInLineSchool.Controllers
             return await ReturnStatusCode<Admin>(result.Code, result.Message, null);
         }
 
-        [HttpPost("update-phone")]
+        [HttpPut("update-phone")]
         public async Task<IActionResult> UpdatePhone([FromBody] UpdatePhoneRequest request)
         {
             int adminId = int.Parse(User.Claims.FirstOrDefault(c => c.Type == "id").Value);
